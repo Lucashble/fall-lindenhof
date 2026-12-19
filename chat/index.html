@@ -141,7 +141,7 @@ function answer(raw){
  var n=' '+norm(raw).replace(/:/g,' : ').replace(/(\d) : (\d)/g,'$1:$2')+' ';
  var person=findPerson(n); if(person) ctx=person;
  // Kleidung / weg (personenbezogen)
- if(/(anhatte|an hatte|trug|kleidung|mantel|angezogen|outfit|jacke|anzug)/.test(n)){var p=person||ctx;return A.kleidung[p]||A.kleidung._}
+ if(/(an ?hatte|hatte \w+ (so )?an |hatten? (der|die|er|sie) an|trug|getragen|kleidung|mantel|angezogen|anhaben|angehabt|outfit|jacke|anzug)/.test(n)){var p=person||ctx;return A.kleidung[p]||A.kleidung._}
  if(/(gegangen|verabschiedet|weggefahren|wann weg|nach hause|heimgefahren|abgehauen|losgefahren|weg )/.test(n)){var p2=person||ctx;if(A.weg[p2])return A.weg[p2]}
  // Lobby-Stimme: auch direkt nach Personen in der Lobby
  if(/lobby/.test(n)&&/(jemand|wer|gehoert|gesehen|war da|niemand|person)/.test(n)){said.lobby=1;said.stimme=1;revealed++;return I[I.length-1].a[0]}
