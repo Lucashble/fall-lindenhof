@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Notrufaufzeichnung ILS</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0e1116;--panel:#161b22;--line:#2a313b;--txt:#e6e8eb;--dim:#8b949e;--acc:#d4a72c;--in:#202833;--out:#1f4b43;--blue:#53bdeb}
+html,body{background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:460px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.evid{background:repeating-linear-gradient(-45deg,#2b2410 0 10px,#241f0e 10px 20px);border-bottom:1px solid #4d4218;padding:10px 14px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#e9d48a}
+.evid b{color:#ffe27a;letter-spacing:.04em}
+.evid .row{display:flex;justify-content:space-between;gap:10px;opacity:.9}
+.chathead{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.back{color:var(--blue);font-size:22px;line-height:1}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.who b{display:block;font-size:16px}.who span{font-size:12px;color:var(--dim)}
+.chat{flex:1;padding:14px 10px 24px;background:#0b0f14 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='%23ffffff' fill-opacity='.025'%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3Ccircle cx='50' cy='40' r='1.5'/%3E%3Cpath d='M60 10h6v6h-6zM20 55l4 7h-8z'/%3E%3C/g%3E%3C/svg%3E")}
+.day{text-align:center;margin:10px 0}.day span{background:#1c232c;color:var(--dim);font-size:12px;padding:4px 10px;border-radius:8px}
+.sys{text-align:center;margin:8px 0}.sys span{background:#1c232c;color:#c9a227;font-size:12.5px;padding:5px 10px;border-radius:8px;display:inline-block}
+.msg{display:flex;margin:4px 0}.msg.out{justify-content:flex-end}
+.b{max-width:82%;padding:7px 10px 6px;border-radius:12px;background:var(--in);position:relative;box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.out .b{background:var(--out)}
+.b .name{font-size:12.5px;font-weight:700;margin-bottom:2px}
+.b .meta{font-size:11px;color:#9fb0bf;text-align:right;margin-top:2px;white-space:nowrap}
+.tick{color:#9fb0bf}.tick.read{color:var(--blue)}
+.voice{display:flex;align-items:center;gap:10px;min-width:250px}
+.play{width:42px;height:42px;border-radius:50%;border:none;background:#e6e8eb;color:#111;display:grid;place-items:center;cursor:pointer;flex:none}
+.play svg{width:18px;height:18px}
+.wave{flex:1;display:flex;align-items:center;gap:2px;height:34px;cursor:pointer}
+.wave i{flex:1;background:#7d8b99;border-radius:2px;min-height:3px;transition:background .1s}
+.wave i.on{background:#e6e8eb}
+.vt{display:flex;justify-content:space-between;font-size:11.5px;color:#9fb0bf;margin-top:2px}
+.call{font-size:13px;color:#c8d1da}
+.foot{padding:14px;font-size:12px;color:var(--dim);text-align:center;border-top:1px solid var(--line);background:var(--panel)}
+.foot a{color:var(--acc)}
+/* Leitstelle */
+.ils{flex:1;padding:18px 16px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.ils h1{font-size:15px;letter-spacing:.08em;color:#9be29b;margin-bottom:4px}
+.ils .sub{color:#6f8f6f;font-size:12px;margin-bottom:14px}
+.ils table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:16px}
+.ils td{border-bottom:1px dashed #2c3a2c;padding:5px 2px;vertical-align:top}.ils td:first-child{color:#6f8f6f;width:42%}
+.scope{background:#071107;border:1px solid #1e3a1e;border-radius:8px;padding:14px}
+.scope .wave i{background:#2f6b2f}.scope .wave i.on{background:#9be29b}
+.scope .ctrl{display:flex;align-items:center;gap:12px;margin-top:10px;color:#9be29b;font-size:13px}
+.scope .play{background:#9be29b}
+.rec{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5534b;margin-right:6px;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.25}}
+.vm{flex:1;padding:16px}
+.vm .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.vm .top{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.vm .num{font-size:12px;color:var(--dim)}
+.tr{margin-top:14px;font-size:12.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:10px}
+</style></head><body><div class="wrap">
+<div class="evid"><b>ASSERVAT · NUR FÜR ERMITTLUNGSZWECKE</b><div class="row"><span>Asservat</span><span>02-1</span></div><div class="row"><span>Quelle</span><span>Integrierte Leitstelle Wiesensee</span></div><div class="row"><span>Sicherung</span><span>13.12.2026 09:14</span></div></div>
+<div class="ils"><h1><span class="rec"></span>SPRACHAUFZEICHNUNG · NOTRUF 112</h1>
+<div class="sub">Integrierte Leitstelle Wiesensee · Auszug für Ermittlungsbehörde</div>
+<table><tr><td>Einsatznummer</td><td>R 26-1213-0047</td></tr>
+<tr><td>Leitung</td><td>NR-03 (Festnetz)</td></tr>
+<tr><td>Anrufende Nr.</td><td>08•••/ 4471-0 (Hotel Lindenhof, Rezeption)</td></tr>
+<tr><td>Beginn</td><td>13.12.2026 · 06:42:17</td></tr>
+<tr><td>Ende</td><td>13.12.2026 · 06:43:32</td></tr>
+<tr><td>Disponentin</td><td>Platz 4 (Fr. Kühn)</td></tr>
+<tr><td>Alarmiert</td><td>RTW 3/83-1 · NEF 3/82 · Pol. Streife Kaltenbach 12/1</td></tr></table>
+<div class="scope" data-audio="../audio/v1.mp3"><div class="wave"><i style="height:65%"></i><i style="height:86%"></i><i style="height:68%"></i><i style="height:63%"></i><i style="height:61%"></i><i style="height:55%"></i><i style="height:54%"></i><i style="height:61%"></i><i style="height:45%"></i><i style="height:63%"></i><i style="height:61%"></i><i style="height:48%"></i><i style="height:79%"></i><i style="height:61%"></i><i style="height:74%"></i><i style="height:34%"></i><i style="height:49%"></i><i style="height:40%"></i><i style="height:49%"></i><i style="height:42%"></i><i style="height:34%"></i><i style="height:55%"></i><i style="height:55%"></i><i style="height:55%"></i><i style="height:51%"></i><i style="height:62%"></i><i style="height:46%"></i><i style="height:50%"></i><i style="height:49%"></i><i style="height:59%"></i><i style="height:100%"></i><i style="height:77%"></i><i style="height:65%"></i><i style="height:71%"></i><i style="height:61%"></i><i style="height:78%"></i><i style="height:64%"></i><i style="height:54%"></i><i style="height:28%"></i><i style="height:41%"></i><i style="height:45%"></i><i style="height:45%"></i><i style="height:50%"></i><i style="height:74%"></i><i style="height:69%"></i><i style="height:65%"></i><i style="height:82%"></i><i style="height:20%"></i></div>
+<div class="ctrl"><button class="play"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg></button><span class="cur">0:00</span> / 1:15 · Kanal L+R gemischt</div></div></div>
+<div class="foot">Kriminalpolizei Kaltenbach · K 1 · Az. 410 UJs 2215/26<br>Tipp: Mit Kopfhörern anhören – auch auf Hintergrundgeräusche achten.</div>
+</div><script>
+document.querySelectorAll('[data-audio]').forEach(function(box){
+  var a=new Audio(box.dataset.audio); a.preload='metadata';
+  var btn=box.querySelector('.play'), bars=box.querySelectorAll('.wave i'), t=box.querySelector('.cur'), w=box.querySelector('.wave');
+  var P='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg>',S='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>';
+  function fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+  btn.onclick=function(){ document.querySelectorAll('audio').forEach(function(){}); if(a.paused){a.play();btn.innerHTML=S}else{a.pause();btn.innerHTML=P} };
+  a.ontimeupdate=function(){var p=a.currentTime/(a.duration||1);bars.forEach(function(b,i){b.classList.toggle('on',i/bars.length<p)}); if(t)t.textContent=fmt(a.currentTime)};
+  a.onended=function(){btn.innerHTML=P;bars.forEach(function(b){b.classList.remove('on')}); if(t)t.textContent='0:00'};
+  w.onclick=function(e){var r=w.getBoundingClientRect();a.currentTime=(e.clientX-r.left)/r.width*(a.duration||0); if(a.paused){a.play();btn.innerHTML=S}};
+});
+</script></body></html>

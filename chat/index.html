@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex">
+<title>Zeugenkontakt – E. Yılmaz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0e1116;color:#e6e8eb;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;border-left:1px solid #1c232c;border-right:1px solid #1c232c}
+.evid{background:repeating-linear-gradient(-45deg,#2b2410 0 10px,#241f0e 10px 20px);border-bottom:1px solid #4d4218;padding:8px 14px;font:11.5px/1.35 ui-monospace,Menlo,monospace;color:#e9d48a}
+.evid b{color:#ffe27a}
+.head{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#161b22;border-bottom:1px solid #2a313b}
+.av{width:42px;height:42px;border-radius:50%;background:#c2185b;display:grid;place-items:center;font-weight:700}
+.head b{display:block}.head span{font-size:12px;color:#8b949e}
+.log{flex:1;overflow-y:auto;padding:14px 10px;background:#0b0f14}
+.msg{display:flex;margin:5px 0}.msg.me{justify-content:flex-end}
+.b{max-width:84%;padding:8px 11px 5px;border-radius:12px;background:#202833;white-space:pre-wrap;word-wrap:break-word}
+.me .b{background:#1f4b43}
+.t{font-size:10.5px;color:#9fb0bf;text-align:right;margin-top:2px}
+.sys{text-align:center;margin:10px 0}.sys span{display:inline-block;background:#1c232c;color:#c9a227;font-size:12.5px;padding:6px 10px;border-radius:8px;max-width:92%}
+.typing span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8b949e;margin:0 2px;animation:j 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes j{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+form{display:flex;gap:8px;padding:10px;background:#161b22;border-top:1px solid #2a313b}
+input{flex:1;background:#0e1116;border:1px solid #2a313b;border-radius:20px;color:#e6e8eb;padding:10px 14px;font-size:15px;outline:none}
+input:focus{border-color:#3b6f62}
+button{background:#2d6a4f;border:none;color:#fff;border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer}
+.hint{font-size:11.5px;color:#6e7781;text-align:center;padding:4px 10px 8px;background:#161b22}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="evid"><b>ZEUGENKONTAKT · K 1 KALTENBACH</b> · Az. 410 UJs 2215/26<br>Zeugin: Elif Yılmaz (23), Rezeption Hotel Lindenhof · Chat wird protokolliert</div>
+  <div class="head"><div class="av">EY</div><div><b>Elif Yılmaz</b><span id="st">online</span></div></div>
+  <div class="log" id="log"></div>
+  <form id="f" autocomplete="off"><input id="q" placeholder="Frage an die Zeugin …" maxlength="300"><button aria-label="Senden">➤</button></form>
+  <div class="hint">Stellt konkrete Fragen – zu Personen, Zeiten, Orten, Geräuschen. Die Zeugin weiß nur, was sie selbst erlebt hat.</div>
+</div>
+<script>
+(function(){
+var log=document.getElementById('log'), f=document.getElementById('f'), q=document.getElementById('q'), st=document.getElementById('st');
+function now(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function add(txt,me){var m=document.createElement('div');m.className='msg'+(me?' me':'');var b=document.createElement('div');b.className='b';b.textContent=txt;var t=document.createElement('div');t.className='t';t.textContent=now()+(me?' ✓✓':'');b.appendChild(t);m.appendChild(b);log.appendChild(m);log.scrollTop=log.scrollHeight}
+function sys(txt){var m=document.createElement('div');m.className='sys';m.innerHTML='<span></span>';m.firstChild.textContent=txt;log.appendChild(m);log.scrollTop=log.scrollHeight}
+function norm(s){return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/ı/g,'i').replace(/[^a-z0-9: ]/g,' ').replace(/\s+/g,' ').trim()}
+
+// Personen (Kontext)
+var P={
+ konrad:['konrad','chef','herr albrecht','opfer','toten','tote','verstorbene','inhaber','boss'],
+ miriam:['miriam','frau albrecht','ehefrau','seine frau','miri','chefin'],
+ jonas:['jonas','sohn'],
+ voss:['voss','investor','doktor','dr '],
+ svenja:['svenja','kraus','koechin','kuechenchefin','kuechenchef'],
+ bernd:['bernd','hofer','hausmeister'],
+ paul:['paul','wendt','hotelleiter','direktor','geschaeftsfuehrer','manager'],
+ sabine:['sabine','frau wendt','brandt'],
+ tarek:['tarek','azubi'],
+ berger:['berger','gertrud','walter','stammgaeste','alte dame','oma'],
+ marco:['marco','fotograf','lindner','fotos'],
+ lara:['lara','freundin']
+};
+var ctx=null, said={}, revealed=0;
+
+// Antworten je Thema und Person
+var A={
+ wer:{
+  konrad:'Der Chef war streng, aber fair. Der hat jedem Mitarbeiter zum Geburtstag eine Karte geschrieben, mit Füller. Ich kann immer noch nicht glauben, dass er tot ist.',
+  miriam:'Frau Albrecht war die Gastgeberin, die war den ganzen Abend im Saal, an Tisch 3 bei den Bergers und auf der Tanzfläche. Die zwei hatten in letzter Zeit öfter Stress, aber an dem Abend wirkten sie okay.',
+  jonas:'Jonas ist der Sohn. Der hatte einen richtig schlechten Abend. Erst der Streit mit seinem Vater auf der Terrasse, dann hatte er Nasenbluten nach irgendeiner Rangelei. So um elf hat er rumgetönt, er fährt jetzt in die Stadt. Ist er aber nicht, sein Golf stand morgens noch da.',
+  voss:'Der Investor aus München. Ziemlich von oben herab, hat mich „Fräulein“ genannt 🙄. Er ist so gegen Viertel vor elf mit dem Taxi weg. Ich hab ihm das Taxi selbst gerufen, Taxi Seidl. Zurückgekommen ist er nicht, jedenfalls nicht durch den Haupteingang.',
+  svenja:'Svenja ist unsere Küchenchefin und ehrlich die Beste. Die war fast den ganzen Abend in der Küche, gegen Viertel vor zwölf gab es Mitternachtssuppe für alle.',
+  bernd:'Bernd ist so ein Original, seit 1989 im Haus. Trinkt manchmal einen zu viel, aber der tut keiner Fliege was. Morgens um halb sieben ist er an mir vorbei in den Keller, Getränke für den Brunch holen. Zwei Minuten später kam er kalkweiß wieder hoch.',
+  paul:'Herr Wendt ist unser Hotelleiter. Immer korrekt, immer freundlich, Anzug, Brille. Der hat sich so gegen Viertel nach elf verabschiedet, Kopfschmerzen. Er hat mir vorher noch gesagt, ich soll die Abreiserechnungen schon mal ausdrucken.',
+  sabine:'Seine Frau? Hab ich zweimal gesehen, beim Sommerfest. Nett, ein bisschen still. Die macht irgendwas Selbständiges, glaub ich, irgendwas mit Gastro.',
+  tarek:'Tarek ist unser Azubi in der Küche, 19, total lieb. Der war mit Svenja in der Küche und zwischendurch draußen rauchen.',
+  berger:'Die Bergers sind süß, die kommen seit über 30 Jahren jedes Jahr. Frau Berger verwechselt gern mal Leute, aber sie kriegt viel mit.',
+  marco:'Marco war der Fotograf. Der war überall, hat bestimmt tausend Fotos gemacht.',
+  lara:'Lara ist meine beste Freundin. Der hab ich zwischendurch Sprachnachrichten geschickt, damit ich nicht einschlafe 😅'
+ },
+ kleidung:{
+  paul:'Anzug, und dann seinen dunkelblauen Wollmantel. Den trägt er eigentlich immer, auch im Haus, wenn er kurz rausgeht.',
+  voss:'So einen hellen Kamelhaarmantel. Und Brille.',
+  miriam:'Ein dunkelgrünes Kleid. Und ihren roten Mantel, als sie später raus ist.',
+  jonas:'Weißes Hemd, später mit Blutflecken vom Nasenbluten, und Jeans. Kein Mantel, glaub ich.',
+  bernd:'Bernd hatte seine Arbeitsjacke an, wie immer. Der war ja nicht wirklich auf der Feier.',
+  svenja:'Kochjacke, weiß. Die zieht die nie aus, wenn sie arbeitet.',
+  konrad:'Dunkler Anzug, Fliege. Hat sich richtig schick gemacht für den 50.',
+  _:'Wen meinen Sie genau?'
+ },
+ weg:{
+  paul:'Herr Wendt ist so gegen Viertel nach elf gegangen. Er hat Tschüss gesagt und ist Richtung Personalausgang, da hinten beim Personalparkplatz.',
+  voss:'Mit dem Taxi, so gegen Viertel vor elf. Ich hab den Fahrer noch reinkommen sehen.',
+  jonas:'Gar nicht, eigentlich. Er hat gesagt, er fährt in die Stadt, ist aber geblieben.',
+  miriam:'Frau Albrecht ist so um halb zwei hoch in die Wohnung, glaub ich.',
+  konrad:'Der Chef ist um halb zwölf los in den Keller, den Jubiläumswein holen. Hat er laut angekündigt. Gekommen ist er nicht mehr …',
+  _:'Wen meinen Sie?'
+ }
+};
+
+var I=[
+ {k:['hallo','hi ','hey','guten tag','servus','moin','gruess'],a:['Hallo. Ich hoffe, ich kann helfen. Fragen Sie einfach.','Hi. Ja, ich bin da.']},
+ {k:['danke','vielen dank','thx'],a:['Gerne. Wenn Ihnen noch was einfällt, fragen Sie ruhig.','Kein Problem. Ich will ja auch, dass das aufgeklärt wird.']},
+ {k:['tschuess','bye','ciao','auf wiedersehen'],a:['Tschüss. Ich bin erreichbar, falls noch was ist.']},
+ {k:['bot','ki ','kuenstliche','computer','echt','mensch'],a:['Hä? Ich bin Elif. Ich bin nur seit 26 Stunden wach 😅']},
+ {k:['wer bist','wer sind sie','stell dich','was machst du','beruf','job','arbeitest'],a:['Ich bin Elif, 23, seit anderthalb Jahren an der Rezeption vom Lindenhof, meistens Nachtschicht. Am Samstag hatte ich 22 bis 6 Uhr.']},
+ {k:['standuhr','uhr ','glocke','gong','schlaegt','schlagen','viertelstunde','westminster','bimmel','laeuten'],a:['Die Standuhr in der Lobby, die ist von 1898, das Heiligtum vom Chef. Die schlägt jede Viertelstunde so ein Glockenspiel. Viertel nach: vier Töne. Halb: acht Töne. Dreiviertel: zwölf Töne. Zur vollen Stunde sechzehn plus die Stundenschläge. Ich hör sie im Schlaf, ehrlich.'],tag:'uhr'},
+ {k:['backoffice','buero hinter','gedruckt','drucker','rechnung','abreise'],a:['Von ca. 23:40 bis kurz vor zwölf war ich im Backoffice hinter der Rezeption. Der Drucker hat gesponnen, ich musste 60 Rechnungen drucken. Herr Wendt hatte gesagt, die sollen fertig sein, bevor morgen die Abreisen kommen.']},
+ {k:['gehoert','geraeusch','stimme','jemand reden','sprechen','geredet','gerufen','laut','leise'],need:'lobby',a:['Jetzt wo Sie fragen … Als die Standuhr Dreiviertel geschlagen hat, also Viertel vor zwölf, hab ich in der Lobby jemanden reden gehört. Ganz leise, so wie wenn man eine Sprachnachricht aufnimmt. Ich dachte, das ist ein Gast. Eigentlich darf da um die Zeit keiner mehr sein, die Feier war ja im Saal.'],tag:'stimme'},
+ {k:['gesehen','gesicht','erkannt','aussah','beschreib','person','mann','frau','rueck','scheibe','glas'],need:'stimme',a:['Nur ganz kurz, durch die Glasscheibe in der Backoffice-Tür, von hinten. Ein Mann, dunkler Mantel. Und … das ist mir erst später eingefallen: Er hatte so ein rotes Band um den Hals. Wie unsere Schlüsselbänder für die Karten.'],tag:'band'},
+ {k:['schluesselband','band','lanyard','umhaengeband','rotes','karte am hals'],a:['Alle Mitarbeiter haben so rote Bänder mit der Schlüsselkarte dran. Gäste und die Familie Albrecht nicht, die haben ihre Karten im Portemonnaie.'],tag:'bandinfo'},
+ {k:['brille'],a:['Herr Wendt und dieser Doktor Voss haben beide eine Brille. Frau Berger bringt die zwei andauernd durcheinander 😄. Den Mann in der Lobby hab ich nur von hinten gesehen, also keine Ahnung.']},
+ {k:['wer war das','wer war es','wer ist der mann','wer war der','glaubst du','verdacht','verdaechtig','moerder','taeter','getan'],a:['Ich will niemanden beschuldigen. Alle reden über Jonas. Aber Jonas ist … der ist laut, aber doch nicht so. Ich hab den Mann in der Lobby nur von hinten gesehen.','Ich weiß es nicht. Wirklich nicht. Ich weiß nur, was ich gehört und gesehen hab.']},
+ {k:['warum nicht','nicht gesagt','vergessen','polizei gesagt','aussage','erst jetzt'],a:['Die Polizistin hat mich um acht Uhr morgens befragt, nach einer Zehn-Stunden-Schicht und nachdem Bernd … Mir ist das mit der Stimme erst später wieder eingefallen. Sorry.']},
+ {k:['keller','treppe','kellertuer','weinkeller','getraenkelager'],a:['Die Kellertür stand den ganzen Abend offen, wegen der Getränke. Den Lichtschalter gibt es nur oben an der Treppe. Der Chef hatte so eine Regel: Wer als Letzter hochkommt, macht das Licht aus. Das hat er uns allen eingetrichtert, Strom ist teuer und so.'],tag:'licht'},
+ {k:['licht','lichtschalter','dunkel'],a:['Bernd hat gesagt, das Licht im Keller war aus, als er morgens runter ist. Komisch, oder? Der Chef wäre ja nicht im Dunkeln … Den Schalter gibt es nur oben. Und die Regel war: Wer als Letzter hochkommt, macht aus.']},
+ {k:['wein','jubilaeum','76','magnum','flasche','anstossen','mitternacht'],a:['Um Mitternacht sollte mit dem Jubiläumswein angestoßen werden, eine Magnum von 1976, dem Gründungsjahr. Der Chef ist um halb zwölf los, die holen. Dann haben alle gewartet … und um kurz nach zwölf hat Frau Albrecht genervt mit Sekt angestoßen.']},
+ {k:['karte','master','schliess','tuer auf','zutritt','buero vom chef','buero'],a:['Master-Karten haben nur der Chef, Frau Albrecht, Herr Wendt und Bernd. Ich hab nur eine Rezeptionskarte, die geht nicht ins Büro vom Chef. Svenja und Tarek haben Küchenkarten.']},
+ {k:['brandt','lieferant','firma','wartung','kuechentechnik'],a:['Brandt? Nie gehört. Klingt wie ein Lieferant? Die Lieferanten kenn ich eigentlich alle, die melden sich morgens an der Rezeption. Eine Firma Brandt war nie da, da bin ich ziemlich sicher.']},
+ {k:['parkplatz','auto','schranke','skoda','gefahren','wagen'],a:['Der Personalparkplatz ist hinten, mit Schranke und Kamera. Von der Rezeption aus sieht man den nicht. Herr Wendt fährt einen grauen Skoda, Bernd so einen uralten grünen Opel, ich einen Mini.']},
+ {k:['sprachnachricht','teamgruppe','gruppe','whatsapp','nachricht von paul','nachricht von herrn wendt'],a:['Die Nachricht von Herrn Wendt kam um 23:46 in die Teamgruppe. Ich hab sie erst um halb eins gehört, als ich wieder vorne war. Ich hab nicht weiter drauf geachtet. Hören Sie sie sich doch nochmal genau an.'],tag:'pmsg'},
+ {k:['lara','deine nachricht','viertel nach zehn','22:15','22 15'],a:['Die an Lara? Die hab ich um Viertel nach zehn an der Rezeption aufgenommen. Da hört man die Standuhr, deshalb hab ich mich ja aufgeregt 😅. Hab ich der Polizei gegeben.']},
+ {k:['streit','terrasse','angeschrien','geld','schulden'],a:['Den Streit auf der Terrasse hat jeder mitbekommen, so um Viertel nach neun. Jonas wollte Geld, der Chef hat nein gesagt. Jonas hat dann gebrüllt: „Dann hol ich mir’s halt anders!“ Ich glaub, Jonas hat Schulden bei irgendwem.']},
+ {k:['affaere','verhaeltnis','fremdgehen','liebe','beziehung'],a:['Puh. Also … das mit Svenja und dem Chef, das wusste eigentlich jeder, auch wenn keiner was gesagt hat. Ich glaube, das war vor ein paar Wochen vorbei. Frau Albrecht wusste es sicher auch.']},
+ {k:['nasenbluten','blut','hemd'],a:['Jonas hatte Nasenbluten, so gegen Viertel vor elf, nach so einer Rangelei mit einem Kumpel. Svenja hat ihn in der Küche mit Eis verarztet. Sein Hemd sah danach schlimm aus.']},
+ {k:['halb zwoelf','23:30','23 30','um zwoelf','00:','frau albrecht gefragt','gesucht'],a:['Um zehn nach zwölf kam Frau Albrecht zu mir und hat gefragt, ob ich den Chef gesehen hab. Hab ich nicht. Sie ist dann noch zu seinem Büro und später raus zum Parkplatz, schauen, ob sein Auto noch da ist.']},
+ {k:['morgens','gefunden','fund','bernd kam','notruf','112'],a:['Bernd kam um 6:41 hoch, hat am ganzen Körper gezittert. Ich hab ihm das Telefon von der Rezeption gegeben, er hat 112 angerufen. Ich bin nicht runter. Ich wollte das nicht sehen.']},
+ {k:['betrunken','alkohol','getrunken','promille'],a:['Der Chef hatte ein paar Gläser, klar, war ja seine Feier. Aber betrunken? Nee. Der hat noch ganz normal geredet. Bernd dagegen … na ja.']},
+ {k:['fotos','foto','kamera'],a:['Marco hat ständig fotografiert. Ich glaub, seine Kamera ging sogar falsch, der hat sich beschwert, dass die Uhrzeit nicht stimmt oder so.']},
+ {k:['lobby','eingang','foyer','empfang','rezeption'],a:['Die Lobby ist direkt vor der Rezeption, mit der Standuhr, Sesseln und dem Durchgang zum Flur mit den Büros. Um die Zeit war da eigentlich niemand, die Leute waren alle im Saal oder auf der Terrasse.'],tag:'lobby'},
+ {k:['23:45','23 45','viertel vor zwoelf','dreiviertel','23:46','zwischen'],a:['Viertel vor zwölf … da war ich im Backoffice. Moment. Da war was. Die Standuhr hat geschlagen und gleichzeitig hab ich in der Lobby jemanden leise reden hören. Als würde jemand eine Sprachnachricht aufnehmen.'],tag:'stimme'}
+];
+
+var FALL=['Hm. Da weiß ich nichts drüber. Fragen Sie mich lieber, was ich gesehen oder gehört hab.','Wie meinen Sie das genau?','Sorry, das versteh ich nicht ganz. Meinen Sie eine bestimmte Person oder Uhrzeit?','Dazu kann ich nichts sagen. Ich war ja die meiste Zeit an der Rezeption.'];
+var fi=0;
+
+function findPerson(n){var best=null;for(var p in P){for(var i=0;i<P[p].length;i++){if(n.indexOf(' '+P[p][i])>-1){return p}}}return null}
+
+function answer(raw){
+ var n=' '+norm(raw).replace(/:/g,' : ').replace(/(\d) : (\d)/g,'$1:$2')+' ';
+ var person=findPerson(n); if(person) ctx=person;
+ // Kleidung / weg (personenbezogen)
+ if(/(anhatte|an hatte|trug|kleidung|mantel|angezogen|outfit|jacke|anzug)/.test(n)){var p=person||ctx;return A.kleidung[p]||A.kleidung._}
+ if(/(gegangen|verabschiedet|weggefahren|wann weg|nach hause|heimgefahren|abgehauen|losgefahren|weg )/.test(n)){var p2=person||ctx;if(A.weg[p2])return A.weg[p2]}
+ // Lobby-Stimme: auch direkt nach Personen in der Lobby
+ if(/lobby/.test(n)&&/(jemand|wer|gehoert|gesehen|war da|niemand|person)/.test(n)){said.lobby=1;said.stimme=1;revealed++;return I[I.length-1].a[0]}
+ var best=null,score=0;
+ for(var i=0;i<I.length;i++){var it=I[i],s=0;for(var j=0;j<it.k.length;j++){if(n.indexOf(' '+it.k[j].trim())>-1)s+=it.k[j].length>3?2:1}
+  if(it.need&&!said[it.need]&&!(it.need==='lobby'&&/(lobby|backoffice|viertel vor|23)/.test(n)))s=s>0?0.5:0;
+  if(s>score){score=s;best=it}}
+ if(best&&score>=1){if(best.tag){said[best.tag]=1;if(best.tag==='stimme'){said.lobby=1;revealed++}} var a=best.a; return a[Math.floor(Math.random()*a.length)]}
+ if(person) return A.wer[person];
+ if(best&&score>0) return 'Meinen Sie, ob ich was gehört oder gesehen hab? Da müssen Sie mir schon sagen, wann und wo.';
+ return FALL[(fi++)%FALL.length];
+}
+
+function reply(txt){
+ st.textContent='schreibt …';
+ var ty=document.createElement('div');ty.className='msg';ty.innerHTML='<div class="b typing"><span></span><span></span><span></span></div>';log.appendChild(ty);log.scrollTop=log.scrollHeight;
+ var d=Math.min(4200,900+txt.length*22);
+ setTimeout(function(){ty.remove();add(txt);st.textContent='online'},d);
+}
+
+f.onsubmit=function(e){e.preventDefault();var v=q.value.trim();if(!v)return;add(v,true);q.value='';setTimeout(function(){reply(answer(v))},500)};
+
+sys('KHK\'in Hagedorn: Frau Yılmaz hat sich bereit erklärt, Ihre Fragen per Chat zu beantworten. Bitte fragen Sie konkret.');
+setTimeout(function(){reply('Hallo … ich bin Elif. Die Kommissarin hat gesagt, Sie haben noch Fragen zu Samstagnacht. Ich versuch mich an alles zu erinnern.')},600);
+})();
+</script>
+</body>
+</html>
